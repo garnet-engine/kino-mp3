@@ -463,7 +463,6 @@ module Kino::MP3
                   end
 
       slen = StaticArray(Int32, 4).new(0)
-      part_idx = 0
       if !is_intensity
         if sfc < 400
           slen[0] = (sfc >> 4) // 5
