@@ -201,13 +201,13 @@ module Kino::MP3
 
     private def find_next_frame_header! : FrameHeader?
       b0 = next_byte?
-      return nil unless b0
+      return unless b0
       b1 = next_byte?
-      return nil unless b1
+      return unless b1
       b2 = next_byte?
-      return nil unless b2
+      return unless b2
       b3 = next_byte?
-      return nil unless b3
+      return unless b3
 
       scanned = 0
       while scanned < 65_536
@@ -219,9 +219,9 @@ module Kino::MP3
           return hdr
         end
         # Check for ID3v1 tag at end of file (`TAG`)
-        return nil if b0 == 'T'.ord && b1 == 'A'.ord && b2 == 'G'.ord && scanned == 0
+        return if b0 == 'T'.ord && b1 == 'A'.ord && b2 == 'G'.ord && scanned == 0
         nxt = next_byte?
-        return nil unless nxt
+        return unless nxt
         b0, b1, b2, b3 = b1, b2, b3, nxt
         scanned += 1
       end
@@ -229,15 +229,15 @@ module Kino::MP3
     end
 
     private def parse_header(b0 : UInt8, b1 : UInt8, b2 : UInt8, b3 : UInt8) : FrameHeader?
-      return nil unless b0 == 0xFF_u8 && (b1 & 0xE0_u8) == 0xE0_u8
+      return unless b0 == 0xFF_u8 && (b1 & 0xE0_u8) == 0xE0_u8
       ver_bits = (b1 >> 3) & 3_u8
-      return nil if ver_bits == 1_u8 # reserved
+      return if ver_bits == 1_u8 # reserved
       layer_bits = (b1 >> 1) & 3_u8
-      return nil unless layer_bits == 1_u8 # Layer III only
+      return unless layer_bits == 1_u8 # Layer III only
 
       br_idx = (b2 >> 4).to_i
       sr_bits = ((b2 >> 2) & 3_u8).to_i
-      return nil if br_idx == 0 || br_idx == 15 || sr_bits == 3
+      return if br_idx == 0 || br_idx == 15 || sr_bits == 3
 
       ver_idx = case ver_bits
                 when 3_u8 then 0 # MPEG-1
@@ -247,7 +247,7 @@ module Kino::MP3
       lsf = ver_idx != 0
       bitrate = Tables::BITRATES[lsf ? 1 : 0][br_idx] * 1000
       sr = Tables::SAMPLE_RATES[ver_idx][sr_bits]
-      return nil if bitrate == 0 || sr == 0
+      return if bitrate == 0 || sr == 0
 
       padding = ((b2 >> 1) & 1_u8).to_i
       mode = (b3 >> 6).to_i
@@ -255,7 +255,7 @@ module Kino::MP3
       ch = mode == 3 ? 1 : 2
       frame_bytes = ((lsf ? 72 : 144) * bitrate) // sr + padding
       side_bytes = lsf ? (ch == 1 ? 9 : 17) : (ch == 1 ? 17 : 32)
-      return nil if frame_bytes < 4 + side_bytes
+      return if frame_bytes < 4 + side_bytes
 
       h = FrameHeader.new
       h.mpeg_version = ver_idx
