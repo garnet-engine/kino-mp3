@@ -1,0 +1,7 @@
+name: kino-mp3
+version: 0.1.0
+description: Pure-Crystal MPEG-1/2 Layer III (MP3) audio encoder and streaming IO decoder
+crystal: ">= 1.19.1"
+license: MIT
+authors:
+  - Stephen Belanger <admin@stephenbelanger.com>
